@@ -5,7 +5,8 @@ const CACHE = `yomimichi-${self.VERSION}`;
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    for (let i = 0; i < self.FILES.length; i += 24) await cache.addAll(self.FILES.slice(i, i + 24));
+    // reload: GitHub Pages держит файлы в кэше 10 минут, а обновлению нужны свежие.
+    for (let i = 0; i < self.FILES.length; i += 24) await cache.addAll(self.FILES.slice(i, i + 24).map((f) => new Request(f, { cache: 'reload' })));
     await self.skipWaiting();
   })());
 });
