@@ -1,0 +1,36 @@
+// Сохраняет приложение и озвучку на телефоне, чтобы всё работало без интернета.
+importScripts('data/files.js');
+const CACHE = `yomimichi-${self.VERSION}`;
+
+self.addEventListener('install', (e) => {
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    for (let i = 0; i < self.FILES.length; i += 24) await cache.addAll(self.FILES.slice(i, i + 24));
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    for (const key of await caches.keys()) if (key.startsWith('yomimichi-') && key !== CACHE) await caches.delete(key);
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  e.respondWith(answer(e.request));
+});
+async function answer(request) {
+  const cache = await caches.open(CACHE);
+  const hit = await cache.match(request.mode === 'navigate' ? 'index.html' : request.url, { ignoreSearch: true });
+  if (!hit) return fetch(request);
+  // Safari запрашивает звук кусками и не принимает целый файл в ответ на Range.
+  const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.get('range') ?? '');
+  if (!range) return hit;
+  const body = await hit.arrayBuffer();
+  const start = Number(range[1]);
+  const end = Math.min(range[2] ? Number(range[2]) : Infinity, body.byteLength - 1);
+  return new Response(body.slice(start, end + 1), {
+    status: 206,
+    headers: { 'Content-Type': hit.headers.get('Content-Type') ?? 'audio/mp4', 'Content-Range': `bytes ${start}-${end}/${body.byteLength}`, 'Content-Length': String(end - start + 1), 'Accept-Ranges': 'bytes' },
+  });
+}
