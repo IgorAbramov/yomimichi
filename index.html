@@ -7,22 +7,29 @@
 <meta name="description" content="Чтение на японском с нуля: подсказки, перевод и озвучка">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ёмимити">
-<meta name="theme-color" content="#dfece5" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#131c36" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fff7ec">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=ef054234b3">
+<script>
+// Вышла новая версия: перезагружаемся, чтобы старая страница не смешалась с новыми файлами
+if (navigator.serviceWorker?.controller) navigator.serviceWorker.addEventListener('controllerchange', () => location.reload());
+</script>
 </head>
 <body>
 <main id="view" tabindex="-1"></main>
 <nav id="tabs" aria-label="Разделы">
-<a href="#plan">План</a><a href="#books">Книги</a><a href="#kana">Кана</a><a href="#words">Слова</a>
+<a href="#plan"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8.5H4z"/><path d="M10 19.5V14h4v5.5"/></svg>Для тебя</a>
+<a href="#books"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg>Книги</a>
+<a href="#kana"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><text x="12" y="20" text-anchor="middle" font-size="21" font-weight="700" font-family="Hiragino Sans,sans-serif" fill="currentColor">あ</text></svg>Кана</a>
+<a href="#words"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v16l-5-4-5 4z"/></svg>Слова</a>
 </nav>
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 <div id="toast" role="status"></div>
-<script src="data/library.js"></script>
-<script src="kana.js"></script>
-<script src="comic.js"></script>
-<script src="app.js"></script>
+<script src="data/library.js?v=ef054234b3"></script>
+<script src="kana.js?v=ef054234b3"></script>
+<script src="covers.js?v=ef054234b3"></script>
+<script src="comic.js?v=ef054234b3"></script>
+<script src="app.js?v=ef054234b3"></script>
 </body>
 </html>

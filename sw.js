@@ -1,5 +1,6 @@
 // Сохраняет приложение и озвучку на телефоне, чтобы всё работало без интернета.
-importScripts('data/files.js');
+// Номер версии вписывает build.mjs: так браузер не возьмёт прежний список файлов из своего кэша.
+importScripts('data/files.js?v=ef054234b3');
 const CACHE = `yomimichi-${self.VERSION}`;
 
 self.addEventListener('install', (e) => {
@@ -16,8 +17,16 @@ self.addEventListener('install', (e) => {
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key.startsWith('yomimichi-') && key !== CACHE) await caches.delete(key);
+    const old = (await caches.keys()).filter((key) => key.startsWith('yomimichi-') && key !== CACHE);
+    await Promise.all(old.map((key) => caches.delete(key)));
     await self.clients.claim();
+    // После обновления открытая старая страница ищет уже удалённые звуки, поэтому перезагружаем её. Место в книге сохранено.
+    // Номер версии в адресе нужен, чтобы переход с «#» внутри книги был настоящей перезагрузкой.
+    if (old.length) for (const page of await self.clients.matchAll({ type: 'window' })) {
+      const url = new URL(page.url);
+      url.search = `v=${self.VERSION}`;
+      page.navigate(url.href).catch(() => {});
+    }
   })());
 });
 self.addEventListener('fetch', (e) => {
