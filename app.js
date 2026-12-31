@@ -168,7 +168,7 @@ function reader(id) {
     document.documentElement.style.setProperty('--size', state.size === 'l' ? '2.15rem' : '1.7rem');
     view.innerHTML = `<header class="bar"><a class="ico" href="${back}" aria-label="Закрыть книгу">${icon.close}</a><strong>${story.ru}</strong><button class="ico" data-settings aria-label="Вид текста">Aa</button></header>
       <div class="intro"><h1 lang="ja">${story.ja}</h1><p class="soft">${story.about}</p></div>
-      ${story.lines.map((l, i) => `<section class="line" data-i="${i}" aria-label="Фраза ${i + 1}">${story.panels ? COMIC[i] : ''}<div class="words">${lineHTML(l.t, i)}</div>
+      ${story.lines.map((l, i) => `<section class="line" data-i="${i}" aria-label="Фраза ${i + 1}">${COMIC[story.panels]?.[i] ?? ''}<div class="words">${lineHTML(l.t, i)}</div>
         ${l.by ? `<p class="by soft">${l.by}</p>` : ''}<p class="ru" hidden>${l.ru}</p></section>`).join('')}
       <div class="row end"><button class="btn main" data-done>${state.done[id] ? 'Прочитано' : 'Отметить прочитанной'}</button><a class="btn" href="#plan">К плану</a></div>
       <div class="dock"><div class="pick" aria-live="polite" hidden></div>
@@ -301,10 +301,11 @@ function quiz(arg) {
 const K = (id, title, rows, script = 'hira') => ({ id: `${script}-${id}`, title, rows, script });
 const R = (id) => ({ id, story: stories.find((s) => s.id === id) });
 const PLAN = [
-  K('a', 'Хирагана: гласные', ['a']), R('first'), K('ka', 'Хирагана: ряд «ка»', ['ka']), K('sa', 'Хирагана: ряд «са»', ['sa']), R('moon-cat'),
-  K('ta', 'Хирагана: ряд «та»', ['ta']), K('na', 'Хирагана: ряд «на»', ['na']), R('moon-rabbit'), K('ha', 'Хирагана: ряд «ха»', ['ha']), K('ma', 'Хирагана: ряд «ма»', ['ma']), R('amaterasu'),
-  K('ya', 'Хирагана: «я», «ва», «н»', ['ya', 'wa', 'n']), K('ra', 'Хирагана: ряд «ра»', ['ra']), R('inaba'), K('ga', 'Звонкие «га» и «дза»', ['ga', 'za']), K('da', 'Звонкие «да», «ба» и «па»', ['da', 'ba', 'pa']), R('momotaro'),
-  K('1', 'Катакана: от «а» до «са»', ['a', 'ka', 'sa'], 'kata'), K('2', 'Катакана: от «та» до «ха»', ['ta', 'na', 'ha'], 'kata'), R('urashima'), K('3', 'Катакана: от «ма» до «н»', ['ma', 'ya', 'ra', 'wa', 'n'], 'kata'), R('kaguya'), R('haiku'),
+  K('a', 'Хирагана: гласные', ['a']), R('first'), K('ka', 'Хирагана: ряд «ка»', ['ka']), R('seasons'), K('sa', 'Хирагана: ряд «са»', ['sa']), R('moon-cat'),
+  K('ta', 'Хирагана: ряд «та»', ['ta']), K('na', 'Хирагана: ряд «на»', ['na']), R('moon-rabbit'), K('ha', 'Хирагана: ряд «ха»', ['ha']), R('frog-rain'), K('ma', 'Хирагана: ряд «ма»', ['ma']), R('amaterasu'),
+  K('ya', 'Хирагана: «я», «ва», «н»', ['ya', 'wa', 'n']), K('ra', 'Хирагана: ряд «ра»', ['ra']), R('inaba'), K('ga', 'Звонкие «га» и «дза»', ['ga', 'za']), R('kasajizo'), K('da', 'Звонкие «да», «ба» и «па»', ['da', 'ba', 'pa']), R('momotaro'),
+  K('1', 'Катакана: от «а» до «са»', ['a', 'ka', 'sa'], 'kata'), R('orochi'), K('2', 'Катакана: от «та» до «ха»', ['ta', 'na', 'ha'], 'kata'), R('urashima'), K('3', 'Катакана: от «ма» до «н»', ['ma', 'ya', 'ra', 'wa', 'n'], 'kata'), R('kaguya'),
+  R('haiku'), R('hyakunin'), R('amenimo'), R('tebukuro'),
 ];
 const tick = (id) => (state.done[id] ? `<span class="tick">${icon.check}</span>` : '');
 const stepItem = (p) => (p.story

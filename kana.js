@@ -25,6 +25,7 @@ function translit(word, lang) {
   if (word === 'は') return ['ва', 'wa'][i];
   if (word === 'へ') return ['э', 'e'][i];
   if (word === 'いう') return ['ю:', 'yu:'][i];
+  if (word === 'そういう') return ['со:ю:', 'so:yu:'][i];
   const s = toHira(word);
   let out = '', double = false;
   for (let p = 0; p < s.length; p++) {
