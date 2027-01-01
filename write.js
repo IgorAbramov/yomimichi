@@ -122,6 +122,8 @@ function kanjiView(c, first = 'look') {
     if (cur === total) end(); else ask();
   };
 
+  // Иначе iPhone принимает быстрые черты за свои жесты и теряет следующее нажатие на кнопку
+  for (const type of ['touchstart', 'touchmove', 'touchend']) pad.addEventListener(type, (e) => e.preventDefault(), { passive: false });
   let drawn = null;
   const spot = (e) => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 109, (e.clientY - r.top) / r.height * 109]; };
   pad.onpointerdown = (e) => {
