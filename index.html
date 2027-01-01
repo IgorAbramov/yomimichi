@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#fff7ec">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
-<link rel="stylesheet" href="app.css?v=25ef967d8b">
+<link rel="stylesheet" href="app.css?v=4b092cae61">
 <script>
 // Вышла новая версия: перезагружаемся, чтобы старая страница не смешалась с новыми файлами
 if (navigator.serviceWorker?.controller) navigator.serviceWorker.addEventListener('controllerchange', () => location.reload());
@@ -21,15 +21,17 @@ if (navigator.serviceWorker?.controller) navigator.serviceWorker.addEventListene
 <nav id="tabs" aria-label="Разделы">
 <a href="#plan"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v8.5H4z"/><path d="M10 19.5V14h4v5.5"/></svg>Для тебя</a>
 <a href="#books"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg>Книги</a>
-<a href="#kana"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><text x="12" y="20" text-anchor="middle" font-size="21" font-weight="700" font-family="Hiragino Sans,sans-serif" fill="currentColor">あ</text></svg>Кана</a>
+<a href="#kana"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><text x="12" y="20" text-anchor="middle" font-size="21" font-weight="700" font-family="Hiragino Sans,sans-serif" fill="currentColor">あ</text></svg>Знаки</a>
 <a href="#words"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v16l-5-4-5 4z"/></svg>Слова</a>
 </nav>
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 <div id="toast" role="status"></div>
-<script src="data/library.js?v=25ef967d8b"></script>
-<script src="kana.js?v=25ef967d8b"></script>
-<script src="covers.js?v=25ef967d8b"></script>
-<script src="comic.js?v=25ef967d8b"></script>
-<script src="app.js?v=25ef967d8b"></script>
+<script src="data/library.js?v=4b092cae61"></script>
+<script src="kana.js?v=4b092cae61"></script>
+<script src="covers.js?v=4b092cae61"></script>
+<script src="data/kanji.js?v=4b092cae61"></script>
+<script src="write.js?v=4b092cae61"></script>
+<script src="comic.js?v=4b092cae61"></script>
+<script src="app.js?v=4b092cae61"></script>
 </body>
 </html>

@@ -13,12 +13,14 @@ const icon = {
   play: I('<path d="M8 5v14l11-7z" fill="currentColor"/>'), pause: I('<path d="M8.5 6v12M15.5 6v12" stroke-width="4"/>'),
   sound: I('<path d="M4 9.500v5h3.500L12.5 19V5l-5 4.500z" fill="currentColor"/><path d="M16 9a4.2 4.2 0 010 6M18.5 6.500a8 8 0 010 11"/>'),
   mic: I('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.500a6.5 6.5 0 0013 0M12 18v3"/>'), save: I('<path d="M7 4h10v16l-5-4-5 4z"/>'),
+  again: I('<path d="M5 12a7 7 0 107-7H7"/><path d="M10 2L7 5l3 3"/>'),
+  yomi: '<svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true" fill="currentColor"><text x="14" y="9.500" text-anchor="middle" font-size="10.500" font-weight="700" font-family="-apple-system,sans-serif" class="top-text">ка</text><text x="14" y="26" text-anchor="middle" font-size="16" font-weight="600" font-family="Hiragino Sans,sans-serif">字</text></svg>',
   ru: I('<path d="M3.5 6h9M8 3.500V6M5.5 9.500c1 2.5 3.5 4.5 6 5.500M11 6c-.5 4-3.5 7.5-7 9"/><path d="M12.5 20.500l4-10 4 10M14 17h5"/>'),
 };
 const DAY = 864e5, BOXES = [0, 1, 3, 7, 16, 35];
 
 // Состояние хранится только на телефоне
-const defaults = { hint: 'ru', text: 'orig', trans: 'tap', size: 'm', theme: 'light', speed: 1, minutes: 20, done: {}, pos: {}, words: {}, script: 'hira' };
+const defaults = { hint: 'ru', text: 'orig', trans: 'tap', size: 'm', theme: 'light', speed: 1, minutes: 20, done: {}, pos: {}, words: {}, kanji: {}, script: 'hira' };
 let state = { ...defaults };
 try { state = { ...defaults, ...JSON.parse(localStorage.getItem('yomimichi') ?? '{}') }; } catch {}
 const save = () => { try { localStorage.setItem('yomimichi', JSON.stringify(state)); } catch {} };
@@ -59,13 +61,14 @@ const sayKana = (c) => say(kana[toHira(c)], 1);
 const hintFor = (t) => {
   const k = t.k ?? t.s;
   if (state.hint === 'kana') return t.k && state.text === 'orig' ? t.k : '';
-  return state.hint === 'none' ? '' : translit(k, state.hint);
+  return translit(k, state.hint);
 };
 function wordHTML(t, i, j) {
   const shown = state.text === 'kana' ? t.k ?? t.s : t.s;
   const text = `<span class="sur" lang="ja">${shown}</span>`;
-  if (!t.g) return `<span class="w p"><span class="yomi"></span>${text}</span>`;
-  return `<button class="w" data-w="${i},${j}"><span class="yomi"${state.hint === 'kana' ? ' lang="ja"' : ''}>${hintFor(t)}</span>${text}</button>`;
+  // Без транслита строки стоят плотнее: место под подсказку не занимаем
+  const top = state.hint === 'none' ? '' : `<span class="yomi"${state.hint === 'kana' ? ' lang="ja"' : ''}>${t.g ? hintFor(t) : ''}</span>`;
+  return t.g ? `<button class="w" data-w="${i},${j}">${top}${text}</button>` : `<span class="w p">${top}${text}</span>`;
 }
 
 // Знаки препинания не отрываются от слова: 「 держится за следующее, остальные за предыдущее
@@ -96,7 +99,7 @@ function keep(t) {
 function openWord(t) {
   const a = clips.get(wordId(t));
   const draw = () => {
-    openSheet(`<h2 id="sheet-title" class="big-ja word" lang="ja">${t.s}</h2><p class="center soft">${reading(t)}</p><p class="center">${t.g}</p>
+    openSheet(`<h2 id="sheet-title" class="big-ja word" lang="ja">${t.s}</h2><p class="center soft">${reading(t)}</p><p class="center">${t.g}</p>${kanjiIn(t.s).length ? `<div class="kjs mid">${kanjiChips(t.s)}</div>` : ''}
       <div class="row end mid"><button class="btn main" data-say>${icon.sound}Слушать</button><button class="btn" data-slow>Медленно</button>
       <button class="btn" data-add>${state.words[wordId(t)] ? 'Убрать' : 'Сохранить'}</button><button class="btn" data-close>Закрыть</button></div>`);
     $('[data-say]', sheet).onclick = () => say(a, 1);
@@ -145,29 +148,34 @@ function choice(name, legend, options) {
 }
 function openSettings(redraw) {
   openSheet(`<h2 id="sheet-title">Вид текста</h2>
-    ${choice('hint', 'Подсказка над словом', [['ru', 'Кириллица'], ['kana', 'Кана'], ['en', 'Ромадзи'], ['none', 'Нет']])}
+    ${choice('hint', 'Транслит над словами', [['ru', 'Кириллица'], ['kana', 'Кана'], ['en', 'Ромадзи'], ['none', 'Нет']])}
     ${choice('text', 'Японский текст', [['orig', 'С кандзи'], ['kana', 'Только кана']])}
     ${choice('trans', 'Перевод фраз', [['tap', 'По нажатию'], ['always', 'Всегда']])}
     ${choice('size', 'Размер', [['m', 'Обычный'], ['l', 'Крупный']])}
     ${choice('theme', 'Цвет', [['light', 'Светлый'], ['dark', 'Тёмный'], ['auto', 'Как в iPhone']])}
     <button class="btn main" data-close>Готово</button>`);
-  sheet.querySelectorAll('[data-set]').forEach((b) => { b.onclick = () => { state[b.dataset.set] = b.dataset.v; save(); dress(); redraw(); openSettings(redraw); $(`[data-set="${b.dataset.set}"][data-v="${b.dataset.v}"]`, sheet).focus(); }; });
+  sheet.querySelectorAll('[data-set]').forEach((b) => { b.onclick = () => { if (b.dataset.v === 'none' && state.hint !== 'none') state.lastHint = state.hint; state[b.dataset.set] = b.dataset.v; save(); dress(); redraw(); openSettings(redraw); $(`[data-set="${b.dataset.set}"][data-v="${b.dataset.v}"]`, sheet).focus(); }; });
 }
 
 const clock = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
 const minutes = (s) => Math.max(1, Math.round(s.lines.reduce((n, l) => n + l.d, 0) / 60));
+let resume = null;
 function reader(id) {
   const story = stories.find((s) => s.id === id);
   if (!story) return books();
   const last = story.lines.length - 1;
   let cur = state.done[id] ? 0 : Math.min(state.pos[id] ?? 0, last), playing = false, picked = null;
+  // Вернулись из разбора кандзи: та же фраза и то же слово
+  if (resume?.id === id) ({ cur, picked } = resume);
+  resume = null;
   const shown = new Set();
   const smooth = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   const lineEl = (i) => $(`.line[data-i="${i}"]`);
   const draw = () => {
     document.documentElement.style.setProperty('--size', state.size === 'l' ? '2.15rem' : '1.7rem');
-    view.innerHTML = `<header class="bar"><a class="ico" href="${back}" aria-label="Закрыть книгу">${icon.close}</a><strong>${story.ru}</strong><button class="ico" data-settings aria-label="Вид текста">Aa</button></header>
-      <div class="intro"><h1 lang="ja">${story.ja}</h1><p class="soft">${story.about}</p></div>
+    view.innerHTML = `<header class="bar"><a class="ico" href="${back}" aria-label="Закрыть книгу">${icon.close}</a><strong>${story.ru}</strong><button class="ico yomi-key" data-flip aria-label="Транслит над словами" aria-pressed="${state.hint !== 'none'}">${icon.yomi}</button><button class="ico" data-settings aria-label="Вид текста">Aa</button></header>
+      <div class="intro"><h1 lang="ja">${story.ja}</h1><p class="soft">${story.about}</p>
+        <label class="switch">Транслит над словами<input type="checkbox" switch data-flip${state.hint === 'none' ? '' : ' checked'}></label>${state.hint === 'none' ? '<p class="soft">Не знаешь слово? Нажми на него: покажу чтение, перевод и кандзи.</p>' : ''}</div>
       ${story.lines.map((l, i) => `<section class="line" data-i="${i}" aria-label="Фраза ${i + 1}">${COMIC[story.panels]?.[i] ?? ''}<div class="words">${lineHTML(l.t, i)}</div>
         ${l.by ? `<p class="by soft">${l.by}</p>` : ''}<p class="ru" hidden>${l.ru}</p></section>`).join('')}
       <div class="row end"><button class="btn main" data-done>${state.done[id] ? 'Прочитано' : 'Отметить прочитанной'}</button><a class="btn" href="#plan">К плану</a></div>
@@ -175,10 +183,22 @@ function reader(id) {
         <div class="keys"><button data-step="-1" aria-label="Предыдущая фраза">${icon.prev}</button><button data-tr>${icon.ru}Перевод</button><button class="round big" data-all></button><button data-speak>${icon.mic}Повторить</button><button data-step="1" aria-label="Следующая фраза">${icon.next}</button></div>
         <div class="segs" aria-hidden="true">${story.lines.map(() => '<i></i>').join('')}</div>
         <div class="meta"><span data-n></span><button data-speed></button><span data-left></span></div></div>`;
-    $('[data-settings]').onclick = () => { halt(); openSettings(draw); };
+    $('[data-settings]').onclick = () => { halt(); openSettings(redraw); };
+    $('button[data-flip]').onclick = flip; $('input[data-flip]').onchange = flip;
     $('[data-done]').onclick = (e) => { finish(id); e.target.textContent = 'Прочитано'; toast('Отмечено в плане'); };
     $('.dock').onclick = dock;
     paint(); card();
+  };
+  // Высота строк меняется, поэтому держим на месте ту фразу, которая сейчас на экране
+  const redraw = () => {
+    const el = [...view.querySelectorAll('.line')].find((x) => x.getBoundingClientRect().bottom > 90), i = el.dataset.i, was = el.getBoundingClientRect().top;
+    draw();
+    if (scrollY > 0) scrollBy({ top: lineEl(i).getBoundingClientRect().top - was, behavior: 'instant' });
+  };
+  const flip = (e) => {
+    const key = e.currentTarget.tagName;
+    if (state.hint === 'none') state.hint = state.lastHint ?? 'ru'; else { state.lastHint = state.hint; state.hint = 'none'; }
+    save(); redraw(); $(`${key}[data-flip]`).focus({ preventScroll: true });
   };
   const paint = () => {
     const always = state.trans === 'always';
@@ -197,8 +217,10 @@ function reader(id) {
     box.hidden = !picked; if (!picked) return;
     const t = story.lines[picked[0]].t[picked[1]];
     $(`[data-w="${picked}"]`).classList.add('on');
-    box.innerHTML = `<div><b lang="ja">${t.s}</b> <span>${reading(t)}</span><p>${t.g}</p></div><button class="round" data-word aria-label="Слушать слово">${icon.sound}</button><button class="round pale" data-keep aria-label="Сохранить слово" aria-pressed="${Boolean(state.words[wordId(t)])}">${icon.save}</button>`;
+    box.innerHTML = `<div><b lang="ja">${t.s}</b> <span>${reading(t)}</span><p>${t.g}</p></div><button class="round" data-word aria-label="Слушать слово">${icon.sound}</button><button class="round pale" data-keep aria-label="Сохранить слово" aria-pressed="${Boolean(state.words[wordId(t)])}">${icon.save}</button>${kanjiIn(t.s).length ? `<div class="kjs">${kanjiChips(t.s)}</div>` : ''}`;
   };
+  // Карточка слова не должна закрывать само слово
+  const lift = () => { const over = $('.w.on').getBoundingClientRect().bottom - $('.dock').getBoundingClientRect().top + 14; if (over > 0) scrollBy({ top: over, behavior: smooth }); };
   const halt = () => { playing = false; stop(); };
   const move = (i, scroll) => { cur = i; state.pos[id] = i; save(); paint(); if (scroll) lineEl(i).scrollIntoView({ block: 'center', behavior: smooth }); };
   async function playFrom(i) {
@@ -208,6 +230,7 @@ function reader(id) {
   }
   const one = (i, scroll) => { halt(); move(i, scroll); say(story.lines[i].a); };
   const dock = (e) => {
+    if (e.target.closest('.kjs a')) resume = { id, cur, picked };
     const b = e.target.closest('button'); if (!b) return;
     if ('all' in b.dataset) { if (playing) { halt(); paint(); } else playFrom(cur); }
     if (b.dataset.step) { const i = cur + Number(b.dataset.step); if (playing) playFrom(i); else one(i, true); }
@@ -219,12 +242,12 @@ function reader(id) {
   view.onclick = (e) => {
     if (e.target.closest('.dock')) return;
     const b = e.target.closest('button');
-    if (b?.dataset.w) { halt(); picked = b.dataset.w.split(',').map(Number); move(picked[0]); card(); say(story.lines[picked[0]].t[picked[1]].a, 1); }
+    if (b?.dataset.w) { halt(); picked = b.dataset.w.split(',').map(Number); move(picked[0]); card(); lift(); say(story.lines[picked[0]].t[picked[1]].a, 1); }
     else if (b?.dataset.play) one(Number(b.dataset.play));
     else if (!b && picked) { picked = null; card(); }
   };
   draw();
-  if (cur) requestAnimationFrame(() => lineEl(cur).scrollIntoView({ block: 'center' }));
+  if (cur) requestAnimationFrame(() => { lineEl(cur).scrollIntoView({ block: 'center' }); if (picked) lift(); });
 }
 
 const isOpen = (s) => s.id in state.pos && !state.done[s.id];
@@ -234,7 +257,7 @@ const bookItem = (s) => `<li><a class="book" href="#read/${s.id}">${cover(s.id)}
 let genre = '';
 function books() {
   const kinds = [...new Set(stories.map((s) => s.kind))];
-  view.innerHTML = `<h1>Книги</h1><p class="soft">Открывай любую: над каждым словом есть подсказка.</p>
+  view.innerHTML = `<h1>Книги</h1><p class="soft">Открывай любую: над словами есть транслит, его можно выключить.</p>
     <div class="chips" role="group" aria-label="Жанр">${['', ...kinds].map((k) => `<button data-kind="${k}" aria-pressed="${genre === k}">${k || 'Все'}</button>`).join('')}</div>
     ${genre ? `<ul class="grid">${stories.filter((s) => s.kind === genre).map(bookItem).join('')}</ul>` : SHELVES.map(([name, levels]) => `<section aria-label="${name}"><h2>${name}</h2><ul class="shelf">${stories.filter((s) => levels.includes(s.level)).sort((a, b) => a.level - b.level).map(bookItem).join('')}</ul></section>`).join('')}`;
   view.querySelectorAll('[data-kind]').forEach((b) => { b.onclick = () => { const x = $('.chips').scrollLeft; genre = b.dataset.kind; books(); $('.chips').scrollLeft = x; $(`[data-kind="${genre}"]`).focus({ preventScroll: true }); }; });
@@ -242,8 +265,8 @@ function books() {
 
 function kanaView() {
   const conv = state.script === 'kata' ? toKata : (c) => c;
-  view.innerHTML = `<h1>Кана</h1><p class="soft">Нажми на знак, чтобы услышать его.</p>
-    <div class="seg" style="margin:1rem 0"><button data-script="hira" aria-pressed="${state.script === 'hira'}">Хирагана</button><button data-script="kata" aria-pressed="${state.script === 'kata'}">Катакана</button></div>
+  const tabs = `<h1>Знаки</h1><div class="seg" style="margin:1rem 0"><button data-script="hira" aria-pressed="${state.script === 'hira'}">Хирагана</button><button data-script="kata" aria-pressed="${state.script === 'kata'}">Катакана</button><button data-script="kanji" aria-pressed="${state.script === 'kanji'}">Кандзи</button></div>`;
+  view.innerHTML = state.script === 'kanji' ? tabs + kanjiListHTML() : `${tabs}<p class="soft">Нажми на знак, чтобы услышать его.</p>
     <table class="kana"><tbody>${ROWS.map((r) => `<tr>${[0, 1, 2, 3, 4].map((i) => (r.cells[i] ? `<td><button data-k="${r.cells[i]}"><span lang="ja">${conv(r.cells[i])}</span><small>${TR[r.cells[i]]?.[0] ?? 'н'}</small></button></td>` : '<td></td>')).join('')}</tr>`).join('')}</tbody></table>
     <div class="row end mid"><a class="btn main" href="#quiz/all">Угадать на слух</a></div>`;
   view.onclick = (e) => {
@@ -314,7 +337,7 @@ const stepItem = (p) => (p.story
 const dueWords = () => Object.entries(state.words).filter(([, w]) => w.due <= Date.now());
 function plan() {
   const left = PLAN.filter((p) => !state.done[p.id]);
-  const due = dueWords().length, passed = PLAN.length - left.length;
+  const due = dueWords().length, signs = dueKanji(), passed = PLAN.length - left.length;
   const size = { 10: 1, 20: 2, 30: 3 }[state.minutes];
   const open = stories.filter(isOpen);
   const next = left.find((p) => p.story)?.story ?? stories.find((s) => s.id === 'haiku');
@@ -322,7 +345,7 @@ function plan() {
     <a class="hero" href="#read/${next.id}" style="--c:${COVERS[next.id].bg}"><div><h2>${next.ru}</h2><p>${left.length ? `Следующая книга, ${minutes(next)} мин` : 'Все книги прочитаны. Попробуй без подсказок.'}</p><span class="go">Читать ${icon.go}</span></div>${cover(next.id)}</a>
     ${open.length ? `<h2>Продолжить чтение</h2><ul class="shelf">${open.map(bookItem).join('')}</ul>` : ''}
     <h2>Мой план</h2><div class="card"><div class="segs" aria-hidden="true">${PLAN.map((_, i) => `<i${i < passed ? ' class="on"' : ''}></i>`).join('')}</div><p class="soft">Пройдено ${passed} из ${PLAN.length}</p>
-      <ul class="list">${left.slice(0, size).map((p) => `<li>${stepItem(p)}</li>`).join('')}${due ? `<li><a class="item" href="#words"><span class="thumb kana" lang="ja" aria-hidden="true">語</span><div><strong>Повторить слова</strong><span class="soft">Ждут повторения: ${due}</span></div></a></li>` : ''}</ul>
+      <ul class="list">${left.slice(0, size).map((p) => `<li>${stepItem(p)}</li>`).join('')}${due ? `<li><a class="item" href="#words"><span class="thumb kana" lang="ja" aria-hidden="true">語</span><div><strong>Повторить слова</strong><span class="soft">Ждут повторения: ${due}</span></div></a></li>` : ''}${signs.length ? `<li><a class="item" href="#kanji/${signs[0]}/memory"><span class="thumb kana" lang="ja" aria-hidden="true">字</span><div><strong>Повторить кандзи</strong><span class="soft">Ждут повторения: ${signs.length}</span></div></a></li>` : ''}</ul>
       <fieldset style="margin:.8rem 0 0"><legend>Минут в день</legend><div class="seg">${[10, 20, 30].map((m) => `<button data-min="${m}" aria-pressed="${state.minutes === m}">${m}</button>`).join('')}</div></fieldset>
       <details><summary>Весь путь ${icon.down}</summary><ul class="list">${PLAN.map((p) => `<li>${stepItem(p)}</li>`).join('')}</ul></details></div>
     ${voice ? `<p class="foot">Озвучка: ${voice}</p>` : ''}`;
@@ -349,18 +372,23 @@ function words() {
   sheet.addEventListener('close', () => { if (location.hash === '#words') words(); }, { once: true });
 }
 
-let back = '#books';
+let back = '#books', kanjiBack = '#kana', here = '', leftAt = 0;
+addEventListener('click', (e) => { if (e.target.closest('a[href^="#kanji/"]')) leftAt = scrollY; }, true);
 function route() {
   stop(); if (sheet.open) sheet.close();
   view.onclick = null;
-  const [page, arg] = (location.hash.slice(1) || 'plan').split('/');
-  if (page !== 'read') back = `#${page}`;
-  document.body.classList.toggle('in-reader', page === 'read');
+  const [page, arg, stage] = (location.hash.slice(1) || 'plan').split('/');
+  const was = here.split('/')[0], sign = page === 'kanji';
+  if (sign && was && was !== 'kanji') kanjiBack = `#${here}`;
+  if (!sign && page !== 'read') back = `#${page}`;
+  here = location.hash.slice(1) || 'plan';
+  document.body.classList.toggle('in-reader', page === 'read' || sign);
   view.classList.toggle('reading', page === 'read');
-  const tab = { read: 'books', quiz: 'kana' }[page] ?? page;
+  view.classList.toggle('signing', sign);
+  const tab = { read: 'books', quiz: 'kana', kanji: 'kana' }[page] ?? page;
   document.querySelectorAll('#tabs a').forEach((a) => { if (a.hash === `#${tab}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
-  ({ plan, books, kana: kanaView, words, read: () => reader(arg), quiz: () => quiz(arg) }[page] ?? plan)();
-  scrollTo(0, 0);
+  ({ plan, books, kana: kanaView, words, read: () => reader(arg), quiz: () => quiz(arg), kanji: () => kanjiView(decodeURIComponent(arg ?? ''), stage) }[page] ?? plan)();
+  scrollTo(0, was === 'kanji' && !sign && page !== 'read' ? leftAt : 0);
 }
 addEventListener('hashchange', route);
 route();

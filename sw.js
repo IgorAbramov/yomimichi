@@ -1,6 +1,6 @@
 // Сохраняет приложение и озвучку на телефоне, чтобы всё работало без интернета.
 // Номер версии вписывает build.mjs: так браузер не возьмёт прежний список файлов из своего кэша.
-importScripts('data/files.js?v=25ef967d8b');
+importScripts('data/files.js?v=4b092cae61');
 const CACHE = `yomimichi-${self.VERSION}`;
 
 self.addEventListener('install', (e) => {
