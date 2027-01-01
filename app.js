@@ -305,7 +305,7 @@ const PLAN = [
   K('ta', 'Хирагана: ряд «та»', ['ta']), K('na', 'Хирагана: ряд «на»', ['na']), R('moon-rabbit'), K('ha', 'Хирагана: ряд «ха»', ['ha']), R('frog-rain'), K('ma', 'Хирагана: ряд «ма»', ['ma']), R('amaterasu'),
   K('ya', 'Хирагана: «я», «ва», «н»', ['ya', 'wa', 'n']), K('ra', 'Хирагана: ряд «ра»', ['ra']), R('inaba'), K('ga', 'Звонкие «га» и «дза»', ['ga', 'za']), R('kasajizo'), K('da', 'Звонкие «да», «ба» и «па»', ['da', 'ba', 'pa']), R('momotaro'),
   K('1', 'Катакана: от «а» до «са»', ['a', 'ka', 'sa'], 'kata'), R('orochi'), K('2', 'Катакана: от «та» до «ха»', ['ta', 'na', 'ha'], 'kata'), R('urashima'), K('3', 'Катакана: от «ма» до «н»', ['ma', 'ya', 'ra', 'wa', 'n'], 'kata'), R('kaguya'),
-  R('haiku'), R('hyakunin'), R('amenimo'), R('tebukuro'),
+  R('haiku'), R('hyakunin'), R('amenimo'), R('tebukuro'), R('tebukuro2'), R('tebukuro3'), R('tebukuro4'), R('neko'), R('kumo'), R('makura'),
 ];
 const tick = (id) => (state.done[id] ? `<span class="tick">${icon.check}</span>` : '');
 const stepItem = (p) => (p.story

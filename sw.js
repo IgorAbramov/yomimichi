@@ -1,6 +1,6 @@
 // Сохраняет приложение и озвучку на телефоне, чтобы всё работало без интернета.
 // Номер версии вписывает build.mjs: так браузер не возьмёт прежний список файлов из своего кэша.
-importScripts('data/files.js?v=60a93783ab');
+importScripts('data/files.js?v=d8a283a20f');
 const CACHE = `yomimichi-${self.VERSION}`;
 
 self.addEventListener('install', (e) => {
@@ -10,7 +10,14 @@ self.addEventListener('install', (e) => {
     const saved = new Set((await cache.keys()).map((r) => r.url));
     const left = self.FILES.filter((f) => !saved.has(new URL(f, self.location).href));
     // reload: GitHub Pages держит файлы в кэше 10 минут, а обновлению нужны свежие.
-    const next = async () => { for (let f; (f = left.shift());) await cache.add(new Request(f, { cache: 'reload' })); };
+    // Имя звука зависит от текста и голоса, поэтому одинаковое имя значит ту же запись: берём её из прежней версии.
+    const kept = async (f) => (f.startsWith('audio/') ? caches.match(new URL(f, self.location).href) : undefined);
+    const next = async () => {
+      for (let f; (f = left.shift());) {
+        const same = await kept(f);
+        if (same) await cache.put(f, same); else await cache.add(new Request(f, { cache: 'reload' }));
+      }
+    };
     await Promise.all(Array.from({ length: 12 }, next));
     await self.skipWaiting();
   })());
